@@ -1,15 +1,9 @@
 "use client"
 
-import type React from "react"
-import { useState, useCallback } from "react"
 import { motion } from "framer-motion"
-import { Mail, Phone, MapPin, Linkedin, Github, Instagram, MessageCircle, CheckCircle, AlertCircle } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Mail, Phone, MapPin, Linkedin, Github, Instagram, MessageCircle } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 
-type FormStatus = "idle" | "submitting" | "success" | "error"
 
 const contactInfo = [
   {
@@ -60,42 +54,6 @@ const socialLinks = [
 ] as const
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  })
-  const [status, setStatus] = useState<FormStatus>("idle")
-
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }, [])
-
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault()
-      setStatus("submitting")
-
-      // mailto ile form gönderimi
-      const mailtoLink = `mailto:mehmetirem305@gmail.com?subject=${encodeURIComponent(
-        formData.subject
-      )}&body=${encodeURIComponent(
-        `Ad: ${formData.name}\nE-posta: ${formData.email}\n\nMesaj:\n${formData.message}`
-      )}`
-
-      window.open(mailtoLink, "_blank")
-      setStatus("success")
-
-      // 3 saniye sonra formu sıfırla
-      setTimeout(() => {
-        setFormData({ name: "", email: "", subject: "", message: "" })
-        setStatus("idle")
-      }, 3000)
-    },
-    [formData]
-  )
 
   return (
     <section id="contact" className="relative py-20" aria-labelledby="contact-heading">
@@ -121,22 +79,22 @@ export default function Contact() {
           </p>
         </motion.div>
 
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div className="mx-auto max-w-2xl">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <h3 className="mb-6 text-2xl font-bold text-white">Bana Ulaşın</h3>
+            <h3 className="mb-6 text-center text-2xl font-bold text-white">Bana Ulaşın</h3>
 
-            <div className="mb-8 grid gap-4 sm:grid-cols-2">
+            <div className="mb-8 grid gap-4 sm:grid-cols-3">
               {contactInfo.map((item) => (
                 <Card
                   key={item.title}
                   className="border-slate-800 bg-slate-900/50 backdrop-blur-sm transition-all duration-300 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10"
                 >
-                  <CardContent className="flex items-start gap-4 p-4">
+                  <CardContent className="flex flex-col items-center gap-3 p-4 text-center">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800" aria-hidden="true">
                       {item.icon}
                     </div>
@@ -156,8 +114,8 @@ export default function Contact() {
               ))}
             </div>
 
-            <h3 className="mb-4 text-xl font-bold text-white">Sosyal Medya</h3>
-            <nav className="flex flex-wrap gap-3" aria-label="Sosyal medya bağlantıları">
+            <h3 className="mb-4 text-center text-xl font-bold text-white">Sosyal Medya</h3>
+            <nav className="flex flex-wrap justify-center gap-3" aria-label="Sosyal medya bağlantıları">
               {socialLinks.map((social) => (
                 <a
                   key={social.name}
@@ -172,106 +130,6 @@ export default function Contact() {
                 </a>
               ))}
             </nav>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <h3 className="mb-4 text-2xl font-bold text-white">Mesaj Gönderin</h3>
-                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="contact-name" className="sr-only">Adınız</label>
-                      <Input
-                        id="contact-name"
-                        type="text"
-                        name="name"
-                        placeholder="Adınız"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                        autoComplete="name"
-                        className="border-slate-700 bg-slate-800/50 text-white placeholder:text-slate-500 focus:border-purple-500"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="contact-email" className="sr-only">E-posta Adresiniz</label>
-                      <Input
-                        id="contact-email"
-                        type="email"
-                        name="email"
-                        placeholder="E-posta Adresiniz"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        autoComplete="email"
-                        className="border-slate-700 bg-slate-800/50 text-white placeholder:text-slate-500 focus:border-purple-500"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="contact-subject" className="sr-only">Konu</label>
-                    <Input
-                      id="contact-subject"
-                      type="text"
-                      name="subject"
-                      placeholder="Konu"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      required
-                      className="border-slate-700 bg-slate-800/50 text-white placeholder:text-slate-500 focus:border-purple-500"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-message" className="sr-only">Mesajınız</label>
-                    <Textarea
-                      id="contact-message"
-                      name="message"
-                      placeholder="Mesajınız"
-                      value={formData.message}
-                      onChange={handleChange}
-                      required
-                      className="min-h-[150px] border-slate-700 bg-slate-800/50 text-white placeholder:text-slate-500 focus:border-purple-500"
-                    />
-                  </div>
-
-                  {status === "success" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 rounded-lg bg-green-500/10 border border-green-500/30 p-3 text-green-400"
-                    >
-                      <CheckCircle className="h-5 w-5" />
-                      <span>Mesajınız oluşturuldu! E-posta uygulamanız açılacak.</span>
-                    </motion.div>
-                  )}
-
-                  {status === "error" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 rounded-lg bg-red-500/10 border border-red-500/30 p-3 text-red-400"
-                    >
-                      <AlertCircle className="h-5 w-5" />
-                      <span>Bir hata oluştu. Lütfen tekrar deneyin.</span>
-                    </motion.div>
-                  )}
-
-                  <Button
-                    type="submit"
-                    disabled={status === "submitting"}
-                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700 disabled:opacity-50"
-                  >
-                    {status === "submitting" ? "Gönderiliyor..." : "Gönder"}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
           </motion.div>
         </div>
       </div>
