@@ -87,6 +87,15 @@ const projects: Project[] = [
     visitUrl: "https://play.google.com/store/apps/details?id=com.MGverse.butceailem.app",
   },
   {
+    id: 9,
+    title: "Akıllı Buzdolabım",
+    description: "Buzdolabınızdaki ürünleri takip eden, son kullanma tarihlerini hatırlatan ve gıda israfını önlemeye yardımcı olan akıllı mobil uygulama",
+    image: "/grafik.png",
+    category: "mobile",
+    technologies: ["Flutter", "Dart", "Firebase"],
+    visitUrl: "https://play.google.com/store/apps/details?id=com.mgverse.akillibuzdolabim",
+  },
+  {
     id: 5,
     title: "Çok Yakında",
     description: "Heyecan verici yeni bir proje üzerinde çalışıyorum. Çok yakında burada olacak!",
