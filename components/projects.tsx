@@ -75,7 +75,7 @@ const projects: Project[] = [
     image: "/images/mg-crm.png",
     category: "desktop",
     technologies: ["Electron", "JavaScript", "Node.js", "SQLite"],
-    downloadUrl: "https://dosya.co/tyy9cytwjb83/MG-CRM_Setup_1.0.0.exe.html",
+    downloadUrl: "https://drive.google.com/file/d/16nZEx915Xn0Wp8ynNysS26ZpCWaFZ5nJ/view?usp=sharing",
   },
   {
     id: 6,
