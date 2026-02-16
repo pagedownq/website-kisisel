@@ -1,27 +1,42 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Navbar from "@/components/navbar"
 
 export default function Hero() {
-  const [scrollY, setScrollY] = useState(0)
+  const [, setScrollY] = useState(0)
+  const rafId = useRef<number>()
 
   useEffect(() => {
+    let ticking = false
+
     const handleScroll = () => {
-      setScrollY(window.scrollY)
+      if (!ticking) {
+        ticking = true
+        rafId.current = requestAnimationFrame(() => {
+          setScrollY(window.scrollY)
+          ticking = false
+        })
+      }
     }
 
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", handleScroll)
+      if (rafId.current) cancelAnimationFrame(rafId.current)
+    }
+  }, [])
+
+  const scrollToAbout = useCallback(() => {
+    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
   }, [])
 
   return (
-    <div id="hero" className="relative h-screen w-full overflow-hidden">
-      {/* Arka plan görüntüsünü kaldırdık, çünkü artık particles-background kullanıyoruz */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#1a4cda]/30 to-slate-950" />
+    <section id="hero" className="relative h-screen w-full overflow-hidden" aria-label="Ana sayfa giriş bölümü">
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#1a4cda]/30 to-slate-950" aria-hidden="true" />
 
       <Navbar />
 
@@ -35,14 +50,14 @@ export default function Hero() {
           <h1 className="mb-2 font-heading text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
             <span className="relative">
               <span className="relative z-10">Mehmet Gülhan</span>
-              <span className="absolute -inset-1 z-0 block animate-pulse blur-xl filter">
+              <span className="absolute -inset-1 z-0 block animate-pulse blur-xl filter" aria-hidden="true">
                 <span className="absolute inset-0 bg-gradient-to-r from-purple-600 via-blue-500 to-pink-500 opacity-70" />
               </span>
             </span>
           </h1>
           <h2 className="text-xl text-slate-300 md:text-2xl">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">
-              Web Geliştirici & Tasarımcı
+              Web Geliştirici &amp; Tasarımcı
             </span>
           </h2>
         </motion.div>
@@ -65,9 +80,8 @@ export default function Hero() {
           <Button
             variant="outline"
             className="border-purple-500 bg-transparent text-white hover:bg-purple-500/20"
-            onClick={() => {
-              document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
-            }}
+            onClick={scrollToAbout}
+            aria-label="Hakkımda bölümüne git"
           >
             Keşfedin
           </Button>
@@ -78,9 +92,10 @@ export default function Hero() {
         className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2"
         animate={{ y: [0, 10, 0] }}
         transition={{ repeat: Number.POSITIVE_INFINITY, duration: 1.5 }}
+        aria-hidden="true"
       >
         <ChevronDown className="h-8 w-8 text-purple-400 opacity-70" />
       </motion.div>
-    </div>
+    </section>
   )
 }
