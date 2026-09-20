@@ -1,198 +1,96 @@
 "use client"
 
-import { useEffect, useRef, useCallback } from "react"
+import { useEffect, useRef } from "react"
 
-interface Particle {
-  x: number
-  y: number
-  size: number
-  speedX: number
-  speedY: number
-}
-
-export default function ParticlesBackground() {
+export default function AmbientBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const mousePosition = useRef({ x: 0, y: 0 })
-  const particles = useRef<Particle[]>([])
-  const animationFrameId = useRef<number>()
-  const isVisible = useRef(true)
-
-  const initParticles = useCallback((width: number, height: number) => {
-    particles.current = []
-    // Mobilde daha az parçacık, masaüstünde daha fazla ama sınırlı
-    const isMobile = width < 768
-    const particleCount = isMobile
-      ? Math.min(Math.floor(width * 0.015), 20)
-      : Math.min(Math.floor(width * 0.025), 40)
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.current.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        size: Math.random() * 1.5 + 1,
-        speedX: (Math.random() - 0.5) * 0.15,
-        speedY: (Math.random() - 0.5) * 0.15,
-      })
-    }
-  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-
-    const ctx = canvas.getContext("2d", { alpha: false })
+    const ctx = canvas.getContext("2d", { alpha: true })
     if (!ctx) return
 
-    let resizeTimeout: ReturnType<typeof setTimeout>
+    let animationFrameId: number
+    let width = (canvas.width = window.innerWidth)
+    let height = (canvas.height = window.innerHeight)
 
-    const resizeCanvas = () => {
-      clearTimeout(resizeTimeout)
-      resizeTimeout = setTimeout(() => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2)
-        canvas.width = window.innerWidth * dpr
-        canvas.height = window.innerHeight * dpr
-        canvas.style.width = `${window.innerWidth}px`
-        canvas.style.height = `${window.innerHeight}px`
-        ctx.scale(dpr, dpr)
-        initParticles(window.innerWidth, window.innerHeight)
-      }, 150)
+    const isMobile = width < 768
+    const particleCount = isMobile ? 18 : 35
+
+    const particles: Array<{
+      x: number
+      y: number
+      r: number
+      vx: number
+      vy: number
+      alpha: number
+      color: string
+    }> = []
+
+    const colors = ["#8b5cf6", "#3b82f6", "#06b6d4", "#ec4899"]
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2 + 1,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.5 + 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      })
     }
 
-    // Mesafe hesabını sqrt yerine kareli karşılaştırma ile yap (O(1) iyileştirme)
-    const maxDistance = 180
-    const maxDistanceSq = maxDistance * maxDistance
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth
+      height = canvas.height = window.innerHeight
+    }
 
-    const drawParticles = () => {
-      if (!isVisible.current) {
-        animationFrameId.current = requestAnimationFrame(drawParticles)
-        return
-      }
+    window.addEventListener("resize", handleResize, { passive: true })
 
-      const w = window.innerWidth
-      const h = window.innerHeight
+    const render = () => {
+      ctx.clearRect(0, 0, width, height)
 
-      ctx.fillStyle = "#1a4cda"
-      ctx.fillRect(0, 0, w, h)
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i]
+        p.x += p.vx
+        p.y += p.vy
 
-      const pArr = particles.current
-      const len = pArr.length
-      const mouseX = mousePosition.current.x
-      const mouseY = mousePosition.current.y
+        if (p.x < 0) p.x = width
+        if (p.x > width) p.x = 0
+        if (p.y < 0) p.y = height
+        if (p.y > height) p.y = 0
 
-      // Bağlantıları çiz — batch halinde
-      ctx.lineWidth = 0.5
-
-      for (let i = 0; i < len; i++) {
-        const p1 = pArr[i]
-
-        // Parçacık-parçacık bağlantıları
-        for (let j = i + 1; j < len; j++) {
-          const p2 = pArr[j]
-          const dx = p1.x - p2.x
-          const dy = p1.y - p2.y
-          const distSq = dx * dx + dy * dy
-
-          if (distSq < maxDistanceSq) {
-            const alpha = 0.15 * (1 - distSq / maxDistanceSq)
-            ctx.strokeStyle = `rgba(255,255,255,${alpha})`
-            ctx.beginPath()
-            ctx.moveTo(p1.x, p1.y)
-            ctx.lineTo(p2.x, p2.y)
-            ctx.stroke()
-          }
-        }
-
-        // Fare bağlantısı
-        const dxM = p1.x - mouseX
-        const dyM = p1.y - mouseY
-        const distMSq = dxM * dxM + dyM * dyM
-
-        if (distMSq < maxDistanceSq) {
-          const alpha = 0.3 * (1 - distMSq / maxDistanceSq)
-          ctx.strokeStyle = `rgba(255,255,255,${alpha})`
-          ctx.beginPath()
-          ctx.moveTo(p1.x, p1.y)
-          ctx.lineTo(mouseX, mouseY)
-          ctx.stroke()
-        }
-      }
-
-      // Noktaları çiz
-      for (let i = 0; i < len; i++) {
-        const p = pArr[i]
-
-        // Parlak glow efekti
-        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2)
-        gradient.addColorStop(0, "rgba(255,255,255,0.8)")
-        gradient.addColorStop(1, "rgba(255,255,255,0)")
-
-        ctx.fillStyle = gradient
         ctx.beginPath()
-        ctx.arc(p.x, p.y, p.size * 2, 0, Math.PI * 2)
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+        ctx.fillStyle = p.color
+        ctx.globalAlpha = p.alpha
+        ctx.shadowBlur = 10
+        ctx.shadowColor = p.color
         ctx.fill()
-
-        // Merkez nokta
-        ctx.fillStyle = "rgba(255,255,255,1)"
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
-        ctx.fill()
-
-        // Pozisyon güncelle
-        p.x += p.speedX
-        p.y += p.speedY
-
-        // Sınır kontrolü (wrap-around)
-        if (p.x > w) p.x = 0
-        else if (p.x < 0) p.x = w
-        if (p.y > h) p.y = 0
-        else if (p.y < 0) p.y = h
       }
 
-      animationFrameId.current = requestAnimationFrame(drawParticles)
+      animationFrameId = requestAnimationFrame(render)
     }
 
-    // Passive event listener ile daha iyi performans
-    const handleMouseMove = (e: MouseEvent) => {
-      mousePosition.current.x = e.clientX
-      mousePosition.current.y = e.clientY
-    }
-
-    // Sekme görünürlük API'si — gizli sekmede animasyonu durdur
-    const handleVisibilityChange = () => {
-      isVisible.current = !document.hidden
-    }
-
-    window.addEventListener("resize", resizeCanvas, { passive: true })
-    window.addEventListener("mousemove", handleMouseMove, { passive: true })
-    document.addEventListener("visibilitychange", handleVisibilityChange)
-
-    // Init
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    canvas.width = window.innerWidth * dpr
-    canvas.height = window.innerHeight * dpr
-    canvas.style.width = `${window.innerWidth}px`
-    canvas.style.height = `${window.innerHeight}px`
-    ctx.scale(dpr, dpr)
-    initParticles(window.innerWidth, window.innerHeight)
-    drawParticles()
+    render()
 
     return () => {
-      clearTimeout(resizeTimeout)
-      window.removeEventListener("resize", resizeCanvas)
-      window.removeEventListener("mousemove", handleMouseMove)
-      document.removeEventListener("visibilitychange", handleVisibilityChange)
-      if (animationFrameId.current) {
-        cancelAnimationFrame(animationFrameId.current)
-      }
+      window.removeEventListener("resize", handleResize)
+      cancelAnimationFrame(animationFrameId)
     }
-  }, [initParticles])
+  }, [])
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 -z-10 h-full w-full"
-      aria-hidden="true"
-      role="presentation"
-    />
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#080c14]">
+      {/* Dynamic ambient gradient mesh */}
+      <div className="absolute top-[-10%] left-[-10%] w-[55vw] h-[55vw] rounded-full bg-purple-900/20 blur-[130px] animate-pulse-glow" />
+      <div className="absolute top-[30%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-blue-900/20 blur-[140px] animate-pulse-glow" style={{ animationDelay: "2s" }} />
+      <div className="absolute bottom-[-10%] left-[20%] w-[50vw] h-[50vw] rounded-full bg-cyan-900/15 blur-[120px] animate-pulse-glow" style={{ animationDelay: "4s" }} />
+      
+      {/* Light canvas particle overlay */}
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-60" />
+    </div>
   )
 }

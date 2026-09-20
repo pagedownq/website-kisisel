@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { ExternalLink, Clock, Download } from "lucide-react"
+import { ExternalLink, Clock, Download, Smartphone, Layers, Laptop, Globe } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -35,7 +35,7 @@ const projects: Project[] = [
   {
     id: 2,
     title: "WhatsApp Analiz",
-    description: "WhatsApp sohbet verilerinizi analiz eden ve istatistikler sunan web uygulaması",
+    description: "WhatsApp sohbet verilerinizi analiz eden ve detaylı istatistikler sunan web uygulaması",
     image: "/images/whatsapp-analiz.png",
     category: "web",
     technologies: ["JavaScript", "HTML", "CSS", "Chart.js"],
@@ -44,7 +44,7 @@ const projects: Project[] = [
   {
     id: 3,
     title: "Zip Çıkartıcı",
-    description: "ZIP dosyalarından TXT dosyalarını çıkarmak için kullanılan basit ve kullanışlı bir web aracı",
+    description: "ZIP dosyalarından TXT dosyalarını tarayıcıda anında çıkarmak için kullanılan hızlı web aracı",
     image: "/images/zip-cikarici.png",
     category: "web",
     technologies: ["HTML", "CSS", "JavaScript"],
@@ -53,7 +53,7 @@ const projects: Project[] = [
   {
     id: 4,
     title: "Dijital Portfolyo Oluşturucu",
-    description: "Profesyonel ve etkileyici bir portfolyo oluşturmak için kullanıcı dostu web uygulaması",
+    description: "Profesyonel ve etkileyici bir portfolyo oluşturmak için tasarlanmış kullanıcı dostu web uygulaması",
     image: "/images/dijital-portfolyo.jpeg",
     category: "web",
     technologies: ["Next.js", "React", "Tailwind CSS", "Vercel"],
@@ -65,7 +65,7 @@ const projects: Project[] = [
     description: "Modern tasarım ve kullanıcı dostu arayüz ile hazırlanmış kişisel web sitesi",
     image: "/modern-personal-website-design-with-purple-and-blu.png",
     category: "web",
-    technologies: ["HTML", "CSS", "JavaScript", "Responsive Design"],
+    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     visitUrl: "https://mehmetgulhan.xyz",
   },
   {
@@ -80,7 +80,7 @@ const projects: Project[] = [
   {
     id: 6,
     title: "BütçeAilem",
-    description: "Aile bütçesi yönetimi için geliştirilen kullanıcı dostu mobil uygulama",
+    description: "Aile bütçesi ve harcama yönetimi için geliştirilen kullanıcı dostu mobil uygulama",
     image: "/images/butceailem-new.png",
     category: "mobile",
     technologies: ["React Native", "Expo", "JavaScript"],
@@ -89,7 +89,7 @@ const projects: Project[] = [
   {
     id: 9,
     title: "Akıllı Buzdolabım",
-    description: "Buzdolabınızdaki ürünleri takip eden, son kullanma tarihlerini hatırlatan ve gıda israfını önlemeye yardımcı olan akıllı mobil uygulama",
+    description: "Buzdolabınızdaki ürünleri takip eden, son kullanma tarihlerini hatırlatan ve gıda israfını önleyen akıllı mobil uygulama",
     image: "/grafik.png",
     category: "mobile",
     technologies: ["Flutter", "Dart", "Firebase"],
@@ -98,7 +98,7 @@ const projects: Project[] = [
   {
     id: 5,
     title: "Çok Yakında",
-    description: "Heyecan verici yeni bir proje üzerinde çalışıyorum. Çok yakında burada olacak!",
+    description: "Heyecan verici yeni bir proje üzerinde çalışıyorum. Çok yakında burada duyurulacaktır!",
     image: "/images/yakinda.jpeg",
     category: "web",
     technologies: ["Next.js", "React", "Node.js"],
@@ -107,10 +107,10 @@ const projects: Project[] = [
 ]
 
 const filters = [
-  { id: "all", name: "Tümü" },
-  { id: "web", name: "Web" },
-  { id: "mobile", name: "Mobil" },
-  { id: "desktop", name: "Masaüstü" },
+  { id: "all", name: "Tüm Projeler", icon: <Layers className="w-4 h-4 mr-1.5" /> },
+  { id: "web", name: "Web", icon: <Globe className="w-4 h-4 mr-1.5" /> },
+  { id: "mobile", name: "Mobil App", icon: <Smartphone className="w-4 h-4 mr-1.5" /> },
+  { id: "desktop", name: "Masaüstü", icon: <Laptop className="w-4 h-4 mr-1.5" /> },
 ] as const
 
 export default function Projects() {
@@ -126,131 +126,121 @@ export default function Projects() {
   }, [])
 
   return (
-    <section id="projects" className="relative py-20" aria-labelledby="projects-heading">
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-indigo-950/30 to-slate-950" aria-hidden="true" />
-
-      <div className="container relative z-10 mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="mb-12 text-center"
-        >
-          <h2 id="projects-heading" className="mb-4 font-heading text-3xl font-bold text-white md:text-4xl">
-            <span className="relative">
-              <span className="relative z-10">Projelerim</span>
-              <span className="absolute -bottom-1 left-0 z-0 h-1 w-full bg-gradient-to-r from-purple-500 to-blue-500" aria-hidden="true" />
-            </span>
+    <section id="projects" className="relative py-24 overflow-hidden" aria-labelledby="projects-heading">
+      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+        {/* Header */}
+        <div className="mb-14 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-400 uppercase tracking-wider mb-3">
+            Portfolyo
+          </div>
+          <h2 id="projects-heading" className="font-sans text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">
+            Öne Çıkan Projelerim
           </h2>
-          <p className="mx-auto max-w-2xl text-slate-300">
-            Geliştirdiğim projelerden bazıları. Her bir proje, farklı teknolojiler ve yaklaşımlar kullanılarak özenle
-            tasarlanmıştır.
+          <p className="mx-auto max-w-2xl text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
+            Farklı teknolojiler ve yaratıcı çözümler kullanarak geliştirdiğim web, mobil ve masaüstü projeler.
           </p>
-        </motion.div>
-
-        <div className="mb-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Proje kategorileri">
-          {filters.map((filter) => (
-            <Button
-              key={filter.id}
-              variant={activeFilter === filter.id ? "default" : "outline"}
-              role="tab"
-              aria-selected={activeFilter === filter.id}
-              aria-controls="projects-grid"
-              className={`
-                ${activeFilter === filter.id
-                  ? "bg-purple-600 text-white hover:bg-purple-700"
-                  : "border-slate-700 bg-transparent text-slate-300 hover:border-purple-500 hover:bg-purple-500/10 hover:text-white"
-                }
-              `}
-              onClick={() => handleFilterChange(filter.id)}
-            >
-              {filter.name}
-            </Button>
-          ))}
         </div>
 
-        <div id="projects-grid" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="tabpanel">
-          <AnimatePresence mode="wait">
+        {/* Filters */}
+        <div className="mb-12 flex flex-wrap justify-center gap-2">
+          {filters.map((filter) => {
+            const isActive = activeFilter === filter.id
+            return (
+              <Button
+                key={filter.id}
+                onClick={() => handleFilterChange(filter.id)}
+                size="sm"
+                className={`rounded-xl px-4 py-2 font-medium text-xs sm:text-sm transition-colors ${
+                  isActive
+                    ? "bg-white text-zinc-950 hover:bg-zinc-200 border-0"
+                    : "bg-zinc-900/90 text-zinc-400 hover:text-white border border-zinc-800"
+                }`}
+              >
+                {filter.icon}
+                {filter.name}
+              </Button>
+            )
+          })}
+        </div>
+
+        {/* Projects Grid */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, index) => (
               <motion.div
                 key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
                 layout
+                initial={{ opacity: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.2 }}
               >
-                <Card className="group overflow-hidden border-slate-800 bg-slate-900/50 backdrop-blur-sm transition-all duration-300 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10">
-                  <div className="relative aspect-video overflow-hidden">
+                <Card className="bg-zinc-950/80 group flex flex-col h-full overflow-hidden rounded-2xl border border-zinc-800/80 hover:border-zinc-700 transition-colors">
+                  {/* Image Container */}
+                  <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
                     <Image
                       src={project.image}
-                      alt={`${project.title} proje ekran görüntüsü`}
+                      alt={`${project.title} ekran görüntüsü`}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                       loading={index < 3 ? "eager" : "lazy"}
-                      quality={80}
+                      unoptimized={project.image.startsWith("http")}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                    <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-2 p-4 opacity-0 transition-all duration-300 group-hover:bottom-4 group-hover:opacity-100">
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent opacity-80" />
+
+                    {/* Overlay Action Button */}
+                    <div className="absolute bottom-3 right-3 z-10">
                       {project.comingSoon ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="border-white/20 bg-slate-900/80 text-white backdrop-blur-sm hover:bg-white/20"
-                          disabled
-                          aria-label="Bu proje çok yakında yayınlanacak"
-                        >
-                          <Clock className="mr-2 h-4 w-4" />
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-900/90 text-[11px] font-medium text-amber-400 border border-zinc-800">
+                          <Clock className="w-3 h-3" />
                           Çok Yakında
-                        </Button>
+                        </span>
                       ) : project.downloadUrl ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="border-white/20 bg-slate-900/80 text-white backdrop-blur-sm hover:bg-white/20"
-                          onClick={() => window.open(project.downloadUrl, "_blank", "noopener,noreferrer")}
-                          aria-label={`${project.title} projesini indir`}
+                        <a
+                          href={project.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-medium transition-colors"
                         >
-                          <Download className="mr-2 h-4 w-4" />
+                          <Download className="w-3.5 h-3.5" />
                           İndir
-                        </Button>
+                        </a>
                       ) : (
                         project.visitUrl && (
                           <a
                             href={project.visitUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`${project.title} projesini ziyaret et`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-medium transition-colors"
                           >
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-white/20 bg-slate-900/80 text-white backdrop-blur-sm hover:bg-white/20"
-                            >
-                              <ExternalLink className="mr-2 h-4 w-4" />
-                              {project.category === "mobile" ? "Google Play" : "Ziyaret Et"}
-                            </Button>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            {project.category === "mobile" ? "Google Play" : "Ziyaret Et"}
                           </a>
                         )
                       )}
                     </div>
                   </div>
-                  <CardContent className="p-6">
-                    <div className="mb-2 flex flex-wrap gap-1">
+
+                  {/* Content */}
+                  <CardContent className="flex flex-col flex-grow p-5">
+                    <div className="mb-3 flex flex-wrap gap-1.5">
                       {project.technologies.map((tech) => (
                         <Badge
                           key={tech}
                           variant="outline"
-                          className="border-purple-500/30 bg-purple-500/10 text-purple-300"
+                          className="border-zinc-800 bg-zinc-900 text-zinc-300 text-[11px] font-normal px-2 py-0.5 rounded-md"
                         >
                           {tech}
                         </Badge>
                       ))}
                     </div>
-                    <h3 className="mb-2 text-xl font-bold text-white">{project.title}</h3>
-                    <p className="text-slate-400">{project.description}</p>
+
+                    <h3 className="mb-1.5 text-base font-semibold text-white">
+                      {project.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal">
+                      {project.description}
+                    </p>
                   </CardContent>
                 </Card>
               </motion.div>
